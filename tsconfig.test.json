@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noEmitOnError": true,
+    "forceConsistentCasingInFileNames": true,
+    "rootDir": ".",
+    "outDir": "dist/app-tests",
+    "types": ["node"],
+    "skipLibCheck": false
+  },
+  "include": [
+    "tests/app/**/*.ts",
+    "electron/main/app-args.ts",
+    "electron/main/app-logger.ts",
+    "electron/main/app-paths.ts",
+    "electron/main/app-metrics.ts",
+    "electron/main/ipc/app-validators.ts",
+    "electron/main/input/**/*.ts",
+    "electron/main/safety/**/*.ts",
+    "electron/main/services/**/*.ts",
+    "electron/main/state/**/*.ts",
+    "electron/main/window/layout.ts",
+    "electron/main/window/mover.ts",
+    "src/shared/**/*.ts",
+    "src/renderer/render-clock.ts",
+    "src/renderer/character/motion/**/*.ts",
+    "src/renderer/character/expression.ts",
+    "src/renderer/character/rig-manifest.ts",
+    "src/renderer/movement/**/*.ts"
+  ]
+}

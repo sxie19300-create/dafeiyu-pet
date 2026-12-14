@@ -1,0 +1,341 @@
+/* 透明桌面宠物的表现层样式（Phase 0.1）。
+ *
+ * 文件名沿用 probe.css（构建配置与既有引用固定），内容为正式应用样式。
+ * 约束：只用本地字体、无外部图片/字体请求；所有动态几何由 JS 的 style/attr 驱动，
+ * 这里只定义静态外观与表情配色（CSS 变量）。
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  /* 命中判定由 Renderer 按 AlphaMask 自行计算，DOM 不参与命中；
+     透明区域是否拦截鼠标由 Main 的 setIgnoreMouseEvents 决定。 */
+  pointer-events: none;
+  font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+}
+
+/* 首次快照到达前不显示角色，避免角落闪一下。 */
+html:not([data-ready="1"]) #character-stack {
+  visibility: hidden;
+}
+
+#character-stack,
+#bubble-stack,
+#overlay-stack,
+#chat-stack {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- 分层占位鱼 */
+
+#character {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+  /* 表情差异集中在变量里：颜色/腮红/嘴色，JS 只负责动作与嘴形路径。 */
+  --fish-fill: #7ad7ea;
+  --fish-outline: #3f9fb8;
+  --fish-belly: #d9f6fb;
+  --fin-fill: #5cc6dc;
+  --eye-white: #ffffff;
+  --pupil-fill: #20303a;
+  --mouth-fill: #2c3f4a;
+  --blush-fill: #ff9db5;
+  --blush-opacity: 0;
+}
+
+#character[data-expression="neutral"] {
+  --fish-fill: #7ad7ea;
+  --fin-fill: #5cc6dc;
+  --blush-opacity: 0;
+}
+
+#character[data-expression="happy"] {
+  --fish-fill: #8ce0b9;
+  --fish-outline: #4aa985;
+  --fin-fill: #6ed3a4;
+  --mouth-fill: #274b3c;
+  --blush-opacity: 0.5;
+}
+
+#character[data-expression="sad"] {
+  --fish-fill: #8fb9d8;
+  --fish-outline: #5c87a8;
+  --fin-fill: #77a5c6;
+  --mouth-fill: #33505f;
+  --blush-opacity: 0;
+}
+
+#character[data-expression="angry"] {
+  --fish-fill: #f28a7d;
+  --fish-outline: #bb5a50;
+  --fin-fill: #dd7064;
+  --mouth-fill: #5c241f;
+  --blush-opacity: 0.22;
+}
+
+#character[data-expression="shy"] {
+  --fish-fill: #f6b6cd;
+  --fish-outline: #cf88a0;
+  --fin-fill: #ea9fba;
+  --mouth-fill: #6a3a49;
+  --blush-opacity: 0.85;
+}
+
+#character[data-expression="sleepy"] {
+  --fish-fill: #a6bdd6;
+  --fish-outline: #7b95b1;
+  --fin-fill: #90a9c4;
+  --mouth-fill: #3c4d5d;
+  --blush-opacity: 0.12;
+}
+
+#character[data-expression="curious"] {
+  --fish-fill: #8fd9e8;
+  --fish-outline: #54a7bb;
+  --fin-fill: #74cbdd;
+  --mouth-fill: #2b4652;
+  --blush-opacity: 0.15;
+}
+
+#character[data-expression="excited"] {
+  --fish-fill: #ffd479;
+  --fish-outline: #d8a63f;
+  --fin-fill: #f3c25f;
+  --mouth-fill: #5d421a;
+  --blush-opacity: 0.6;
+}
+
+.char-lean,
+.char-squash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* SVG 以锚点 (64,64) 为中心摊在角色根节点上。 */
+.rig {
+  position: absolute;
+  left: -64px;
+  top: -64px;
+  width: 128px;
+  height: 128px;
+  overflow: visible;
+}
+
+.rig-body {
+  fill: var(--fish-fill);
+}
+
+.rig-body-outline {
+  fill: none;
+  stroke: var(--fish-outline);
+  stroke-width: 2.4;
+  opacity: 0.75;
+}
+
+.rig-belly {
+  fill: var(--fish-belly);
+  opacity: 0.55;
+}
+
+.rig-fin-shape {
+  fill: var(--fin-fill);
+  stroke: var(--fish-outline);
+  stroke-width: 1.6;
+  opacity: 0.95;
+}
+
+.rig-eye {
+  fill: var(--eye-white);
+}
+
+.rig-pupil {
+  fill: var(--pupil-fill);
+}
+
+.rig-shine {
+  fill: #ffffff;
+  opacity: 0.9;
+}
+
+/* 眼睑用身体色盖住眼白，scaleY 0→1 即眨眼。 */
+.rig-lid {
+  fill: var(--fish-fill);
+}
+
+.rig-mouth {
+  fill: var(--mouth-fill);
+}
+
+.rig-blush {
+  fill: var(--blush-fill);
+  opacity: var(--blush-opacity);
+  transition: opacity 160ms ease-out;
+}
+
+/* ---------------------------------------------------------------- 气泡 */
+
+.bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 232px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(110, 185, 224, 0.45);
+  background: rgba(255, 255, 255, 0.96);
+  color: #1f3340;
+  font-size: 12.5px;
+  line-height: 1.48;
+  box-shadow: 0 4px 14px rgba(15, 36, 54, 0.22);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+  pointer-events: none;
+  word-break: break-word;
+}
+
+.bubble.visible {
+  opacity: 1;
+}
+
+/* 小尾巴指向角色。 */
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0;
+  height: 0;
+  margin-left: -5px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid rgba(255, 255, 255, 0.95);
+}
+
+.bubble[hidden] {
+  display: none;
+}
+
+.bubble-text {
+  display: block;
+  white-space: pre-wrap;
+}
+
+/* ---------------------------------------------------------------- 调试 overlay */
+
+.probe-overlay {
+  position: fixed;
+  left: 6px;
+  top: 6px;
+  width: 320px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(12, 24, 30, 0.72);
+  color: #d8f5ff;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.probe-overlay[hidden] {
+  display: none;
+}
+
+.probe-overlay-title {
+  margin-bottom: 4px;
+  color: #7fe3ff;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.probe-overlay-row {
+  display: flex;
+  gap: 6px;
+}
+
+.probe-overlay-key {
+  flex: 0 0 74px;
+  color: #8bb7c4;
+}
+
+.probe-overlay-value {
+  flex: 1 1 auto;
+  word-break: break-all;
+}
+
+.probe-overlay-fatal {
+  position: fixed;
+  left: 6px;
+  top: 6px;
+  width: auto;
+  max-width: 420px;
+  background: rgba(90, 20, 20, 0.86);
+  color: #ffe2e2;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+/* ---------------------------------------------------------------- 聊天输入 */
+
+.chat-input {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: min(280px, calc(100% - 24px));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+  /* 只有输入框打开时才接收指针与键盘焦点。 */
+  pointer-events: auto;
+  z-index: 40;
+}
+
+.chat-input[hidden] {
+  display: none;
+}
+
+.chat-input-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px solid #b9d6e0;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 12px;
+  outline: none;
+  color: #1f3038;
+  background: #ffffff;
+  pointer-events: auto;
+}
+
+.chat-input-field:focus {
+  border-color: #58b7d6;
+  box-shadow: 0 0 0 2px rgba(88, 183, 214, 0.25);
+}

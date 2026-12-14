@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+release/
+out/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Logs and diagnostics
+logs/
+*.log
+report.*.json
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local runtime state and databases
+user-data/
+local-data/
+*.db
+*.sqlite
+*.sqlite3
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local exports, private keys and runtime diagnostics
+*.glb
+*.dmp
+*.pfx
+*.pem
+*.key
+.pnpm-store/
+*.zip

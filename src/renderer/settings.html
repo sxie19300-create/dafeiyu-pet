@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none';" />
+  <title>大肥鱼设置</title>
+  <style>
+    body { margin: 0; padding: 16px; font-family: "Microsoft YaHei", "Segoe UI", sans-serif; background: #f4f9fb; color: #1f333d; font-size: 13px; }
+    h1 { margin: 0 0 12px; font-size: 17px; color: #164e63; }
+    section { background: #fff; border: 1px solid #d5e6ed; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    h2 { margin: 0 0 8px; font-size: 14px; color: #0e7490; }
+    .row { display: flex; align-items: center; gap: 10px; margin: 7px 0; flex-wrap: wrap; }
+    label { min-width: 110px; }
+    input[type="text"], input[type="number"], select { padding: 4px 8px; border: 1px solid #b8d3de; border-radius: 6px; font-size: 12px; }
+    button { padding: 5px 12px; border: none; border-radius: 6px; background: #0e7490; color: #fff; cursor: pointer; font-size: 12px; }
+    button.secondary { background: #64748b; }
+    button.danger { background: #dc2626; }
+    .status { font-size: 12px; color: #0f766e; min-height: 18px; }
+    .mem-list { max-height: 160px; overflow-y: auto; border: 1px solid #e2eef2; border-radius: 6px; padding: 6px; margin-top: 6px; }
+    .mem-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #eef5f8; }
+  </style>
+</head>
+<body>
+  <h1>大肥鱼桌面生命体 · V1 设置</h1>
+  <section>
+    <h2>互动与防打扰</h2>
+    <div class="row"><label for="activityMode">互动模式</label><select id="activityMode"><option value="quiet">安静（不主动打扰）</option><option value="normal">普通（自然互动）</option><option value="lively">活泼（积极探索）</option></select></div>
+    <div class="row"><label><input id="quietEnabled" type="checkbox" /> 开启防打扰时段</label>开始 <input id="quietStart" type="number" min="0" max="23" style="width:52px" /> 时 · 结束 <input id="quietEnd" type="number" min="0" max="23" style="width:52px" /> 时</div>
+    <div class="row"><label><input id="hideOnFullscreen" type="checkbox" checked disabled /> 全屏时始终隐藏（安全保护）</label><label><input id="idleEnabled" type="checkbox" /> 系统空闲感知</label><label><input id="autoLaunch" type="checkbox" /> 开机自启</label></div>
+    <div class="row"><label for="offlineHours">离线精力恢复上限（小时）</label><input id="offlineHours" type="number" min="1" max="24" style="width:64px" /></div>
+    <div class="row"><label for="renderMode">渲染模式</label><select id="renderMode"><option value="webgl">立体 WebGL（默认）</option><option value="2d-lite">节能 2D（更低内存/省电）</option></select><label for="characterScale" style="min-width:64px">显示缩放</label><select id="characterScale"><option value="0.75">0.75×</option><option value="1">1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></div>
+    <div class="row"><label><input id="soundEnabled" type="checkbox" /> 轻量合成音效</label><label><input id="batteryAutoSaver" type="checkbox" /> 电池供电自动节能 2D</label><label><input id="sedentaryReminder" type="checkbox" /> 久坐喝水提醒</label><input id="sedentaryIntervalMin" type="number" min="15" max="180" style="width:52px" /> 分钟</div>
+    <div class="row"><label><input id="proactivePerformanceEnabled" type="checkbox" checked /> 主动互动：鼠标静止后靠近贴贴</label><label><input id="idleHideEnabled" type="checkbox" checked /> 长时间空闲后躲到屏幕边缘</label></div>
+  </section>
+  <section>
+    <h2>可选本地 AI / DSH 网关（默认关闭）</h2>
+    <div class="row"><label><input id="aiEnabled" type="checkbox" /> 启用本地 OpenAI-Compatible 网关</label></div>
+    <div class="row"><label for="aiEndpoint">本地环回端点</label><input id="aiEndpoint" type="text" style="width:260px" /><button id="aiTestBtn" type="button" class="secondary">测试连接</button></div>
+    <div class="row"><label for="aiModel">模型标识</label><input id="aiModel" type="text" style="width:160px" /></div>
+  </section>
+  <section>
+    <h2>可选长期记忆管理（支持中文检索 + tombstone 防复活）</h2>
+    <div class="row"><label><input id="memEnabled" type="checkbox" /> 启用长期记忆</label><label><input id="memAllowWrite" type="checkbox" /> 允许用户新增记录</label></div>
+    <div class="row"><select id="memCategory"><option value="preference">偏好</option><option value="habit">习惯</option><option value="shared-moment">共同回忆</option><option value="user-note">备注</option></select><input id="memNewText" type="text" placeholder="输入经你批准记住的内容（自动拦截密码/密钥/手机号）" style="flex:1" /><button id="memAddBtn" type="button">记录</button></div>
+    <div id="memList" class="mem-list"></div>
+    <div class="row"><button id="memExportBtn" type="button" class="secondary">导出记忆 JSON</button><button id="memResetBtn" type="button" class="danger">清空全部记忆</button></div>
+  </section>
+  <section>
+    <h2>陪伴档案（只读快照）</h2>
+    <div id="archiveSummary" style="font-size:12px;color:#335c6e">正在读取陪伴记录…</div>
+    <div id="archiveEvents" class="mem-list" style="max-height:110px"></div>
+  </section>
+  <div class="row">
+    <button id="saveBtn" type="button">保存设置</button>
+    <button id="diagBtn" type="button" class="secondary">导出脱敏诊断包</button>
+    <span id="status" class="status"></span>
+  </div>
+  <script type="module" src="./settings.ts"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "name": "dafeiyu-pet",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "description": "Windows desktop virtual pet with autonomous life simulation, optional local AI, and expressive drop/cuddle/peek action performances",
+  "main": "dist/app/electron/main/app-main.js",
+  "packageManager": "pnpm@12.3.4",
+  "devDependencies": {
+    "electron": "44.2.0",
+    "vite": "7.3.1",
+    "typescript": "5.9.3",
+    "@types/node": "24.19.4"
+  },
+  "scripts": {
+    "test:offline": "node tests/unit/offline.mjs",
+    "probe:check": "node --import ./tests/windows/check-node.mjs node_modules/typescript/bin/tsc -p tsconfig.probe.json --noEmit && node --import ./tests/windows/check-node.mjs node_modules/typescript/bin/tsc -p tsconfig.renderer.json --noEmit",
+    "probe:build": "node --import ./tests/windows/check-node.mjs node_modules/typescript/bin/tsc -p tsconfig.probe.json && node --import ./tests/windows/check-node.mjs node_modules/vite/bin/vite.js build --config vite.probe.config.ts",
+    "probe:test": "node --import ./tests/windows/check-node.mjs tests/windows/run-unit.mjs",
+    "probe:integration": "node --import ./tests/windows/check-node.mjs --test --test-concurrency=1 dist/probe/tests/integration/suite.test.js",
+    "app:native": "node scripts/build-native.mjs",
+    "app:icons": "node scripts/build-app-icons.mjs",
+    "app:check": "node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.test.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.renderer.json --noEmit",
+    "app:build": "node scripts/build-native.mjs && node node_modules/typescript/bin/tsc -p tsconfig.app.json && node node_modules/vite/bin/vite.js build --config vite.app.config.ts && node scripts/build-app-icons.mjs",
+    "app:build:tests": "node node_modules/typescript/bin/tsc -p tsconfig.test.json",
+    "app:unit": "node --test --test-concurrency=1 \"dist/app-tests/tests/app/unit/*.test.js\"",
+    "app:validate": "node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.test.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.renderer.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.test.json && node --test --test-concurrency=1 \"dist/app-tests/tests/app/unit/*.test.js\"",
+    "app:package": "node scripts/package-windows.mjs",
+    "app:verify-release": "node scripts/verify-release-bundle.mjs",
+    "app:start": "node node_modules/electron/cli.js . --strategy=B",
+    "app:start:dev-unsandboxed": "node node_modules/electron/cli.js --no-sandbox . --strategy=B --allow-unsandboxed",
+    "test": "node --run app:validate",
+    "app:runtime": "node node_modules/electron/install.js",
+    "app:acceptance": "node scripts/app-acceptance.mjs all"
+  },
+  "license": "MIT",
+  "author": "dafeiyu-pet contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sxie19300-create/dafeiyu-pet.git"
+  },
+  "homepage": "https://github.com/sxie19300-create/dafeiyu-pet#readme",
+  "bugs": {
+    "url": "https://github.com/sxie19300-create/dafeiyu-pet/issues"
+  },
+  "keywords": [
+    "desktop-pet",
+    "windows",
+    "electron",
+    "webgl2",
+    "virtual-pet",
+    "whale-maid",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=24.20.0 <25"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noEmitOnError": true,
+    "forceConsistentCasingInFileNames": true,
+    "rootDir": ".",
+    "outDir": "dist/app",
+    "types": ["node"],
+    "skipLibCheck": false
+  },
+  "include": [
+    "electron/main/app-main.ts",
+    "electron/main/app-args.ts",
+    "electron/main/app-paths.ts",
+    "electron/main/app-metrics.ts",
+    "electron/main/app-tray.ts",
+    "electron/main/ipc/**/*.ts",
+    "electron/main/input/**/*.ts",
+    "electron/main/safety/**/*.ts",
+    "electron/main/services/**/*.ts",
+    "electron/main/state/**/*.ts",
+    "electron/main/window/**/*.ts",
+    "electron/preload/**/*.cts",
+    "src/shared/**/*.ts"
+  ]
+}
